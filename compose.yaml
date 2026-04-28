@@ -1,0 +1,14 @@
+﻿services:
+  pdf-verifier-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pdf-verifier-api
+    platform: linux/amd64
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./Certs:/app/Certs
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    restart: unless-stopped

@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux')) Or '$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">
+        <DefineConstants>$(DefineConstants);__LINUX__</DefineConstants>
+    </PropertyGroup>
+    
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux')) Or '$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">
+        <None Include="NativeLibs\linux-x64\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>%(Filename)%(Extension)</Link>
+        </None>
+    </ItemGroup>
+    
+    <ItemGroup>
+        <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Include="..\.dockerignore">
+        <Link>.dockerignore</Link>
+      </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Certs\" />
+      <Folder Include="EUSignWrapper\" />
+    </ItemGroup>
+
+</Project>
