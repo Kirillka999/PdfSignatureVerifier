@@ -35,5 +35,6 @@ RUN chmod -R 777 /app && chmod -R 777 /opt/iit/eu/sw && chmod -R 777 /app/Certs
 
 # Expose path for dynamic loader so .NET can DllImport euscp.so
 ENV LD_LIBRARY_PATH="/opt/iit/eu/sw"
+ENV GOOGLE_APPLICATION_CREDENTIALS="/app/service_account.json"
 
 ENTRYPOINT ["dotnet", "PdfSignatureVerifier.dll"]

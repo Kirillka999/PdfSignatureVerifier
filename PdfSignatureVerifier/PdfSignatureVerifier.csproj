@@ -19,6 +19,7 @@
     </ItemGroup>
     
     <ItemGroup>
+        <PackageReference Include="Google.Apis.Drive.v3" Version="1.73.0.4112" />
         <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
     </ItemGroup>
 
@@ -30,6 +31,9 @@
 
     <ItemGroup>
       <None Include="Certs\**\*">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+      <None Include="service_account.json">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
       <Folder Include="EUSignWrapper\" />

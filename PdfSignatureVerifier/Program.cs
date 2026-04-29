@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using PdfSignatureVerifier.EUSignWrapper;
 
 namespace PdfSignatureVerifier;
@@ -6,35 +7,52 @@ public class Program
 {
     static async Task Main(string[] args)
     {
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        Console.OutputEncoding = System.Text.Encoding.UTF8;   
 
         if (args.Length == 0)
         {
-            Console.WriteLine("❌ Помилка: Не вказано шлях до PDF файлу.");
-            Console.WriteLine("💡 Використання: PDFSignatureVerifier <шлях_до_файлу.pdf>");
+            Console.WriteLine("❌ Помилка: Не вказано посилання на Google Drive.");
+            Console.WriteLine("💡 Використання: PDFSignatureVerifier <посилання_на_Google_Drive>");
             return;
         }
 
-        string documentPath = args[0];
+        string inputArgument = args[0];
+        byte[] pdfBytes;
 
-        if (!File.Exists(documentPath))
+        var match = Regex.Match(inputArgument, @"(?:id=|\/d\/)([a-zA-Z0-9_-]{25,})");
+        if (!match.Success)
         {
-            Console.WriteLine($"❌ Файл '{documentPath}' не знайдено!");
+            Console.WriteLine("❌ Помилка: Невірний формат посилання на Google Drive. Очікується посилання з ідентифікатором файлу.");
+            return;
+        }
+
+        string fileId = match.Groups[1].Value;
+        Console.WriteLine($"⬇️ Завантаження файлу з Google Drive (ID: {fileId})...");
+
+        // Перевіряємо чи є файл для локального запуску, але в Docker він буде в /app
+        string credPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "service_account.json");
+        if (File.Exists(credPath) && Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS") == null)
+        {
+            Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", credPath);
+        }
+
+        try
+        {
+            var downloader = new GoogleDriveDownloader();
+            pdfBytes = await downloader.DownloadFileAsync(fileId);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"❌ Помилка завантаження файлу з Google Drive: {ex.Message}");
             return;
         }
 
         bool isPdfFormat = false;
         try 
         {
-            await using var fileStream = File.OpenRead(documentPath);
-            
             // ISO 32000-1: The %PDF- marker should be within the first 1024 bytes.
-            int bytesToRead = (int)Math.Min(1024, fileStream.Length);
-            var buffer = new byte[bytesToRead];
-            int bytesRead = await fileStream.ReadAsync(buffer, 0, bytesToRead, CancellationToken.None);
-
-            // Search for %PDF- (0x25, 0x50, 0x44, 0x46, 0x2D)
-            isPdfFormat = CheckPDFMagicBytes(buffer, bytesRead);
+            int bytesToRead = Math.Min(1024, pdfBytes.Length);
+            isPdfFormat = CheckPDFMagicBytes(pdfBytes, bytesToRead);
         }
         catch (Exception ex)
         {
@@ -75,11 +93,10 @@ public class Program
             return;
         }
 
-        Console.WriteLine($"🔍 Читання PDF файлу '{documentPath}'...\n");
+        Console.WriteLine($"🔍 Обробка документа...\n");
 
         try
         {
-            byte[] pdfBytes = await File.ReadAllBytesAsync(documentPath);
             int signsCount;
             
             // Спочатку перевіряємо як PAdES (вбудований у PDF підпис)
