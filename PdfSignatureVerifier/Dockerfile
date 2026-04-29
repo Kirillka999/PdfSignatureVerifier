@@ -10,7 +10,7 @@ COPY . .
 RUN dotnet publish PdfSignatureVerifier.csproj -c Release -o /app/publish
 
 # Final runtime image
-FROM --platform=linux/amd64 mcr.microsoft.com/dotnet/runtime:8.0 AS final
+FROM --platform=linux/amd64 mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
 # Install system dependencies required for CRL downloading and C++ runtimes
