@@ -158,6 +158,17 @@ public class Program
                 {
                     Console.WriteLine("✅ ПІДПИС ДІЙСНИЙ (Математика + Сертифікат зійшлися)");
                     Console.WriteLine($"ПІБ (Власник):   {signInfo.subjFullName}");
+                    Console.WriteLine($"РНОКПП (ДРФО):   {signInfo.subjDRFOCode}");
+                    Console.WriteLine($"Організація:     {signInfo.subjOrg}");
+                    Console.WriteLine($"Посада:          {signInfo.subjTitle}");
+                    Console.WriteLine($"Видавець (АЦСК): {signInfo.issuer}");
+
+                    if (signInfo.timeAvail)
+                    {
+                        var t = signInfo.time;
+                        string timeType = signInfo.timeStamp ? "Позначка часу (TSA)" : "Локальний час ПК";
+                        Console.WriteLine($"Час підпису:     {t.wDay:D2}.{t.wMonth:D2}.{t.wYear} {t.wHour:D2}:{t.wMinute:D2}:{t.wSecond:D2} [{timeType}]");
+                    }
                 }
                 else
                 {
