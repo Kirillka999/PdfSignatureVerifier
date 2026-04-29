@@ -1,5 +1,4 @@
 using PdfSignatureVerifier.EUSignWrapper;
-using MagicBytesValidator.Services;
 
 namespace PdfSignatureVerifier;
 
@@ -23,21 +22,31 @@ public class Program
             Console.WriteLine($"❌ Файл '{documentPath}' не знайдено!");
             return;
         }
-        
-        var validator = new Validator();
-        var pdfFileType = validator.Mapping.FindByExtension("pdf")!;
 
-
-        bool isPdfFormat;
+        bool isPdfFormat = false;
         try 
         {
             await using var fileStream = File.OpenRead(documentPath);
             
-            isPdfFormat = await validator.IsValidAsync(
-                fileStream, 
-                pdfFileType, 
-                CancellationToken.None
-            );
+            // ISO 32000-1: The %PDF- marker should be within the first 1024 bytes.
+            int bytesToRead = (int)Math.Min(1024, fileStream.Length);
+            var buffer = new byte[bytesToRead];
+            await fileStream.ReadAsync(buffer, 0, bytesToRead, CancellationToken.None);
+
+            // Search for %PDF- (0x25, 0x50, 0x44, 0x46, 0x2D)
+            byte[] magicBytes = { 0x25, 0x50, 0x44, 0x46, 0x2D };
+            for (int i = 0; i <= buffer.Length - magicBytes.Length; i++)
+            {
+                if (buffer[i] == magicBytes[0] &&
+                    buffer[i + 1] == magicBytes[1] &&
+                    buffer[i + 2] == magicBytes[2] &&
+                    buffer[i + 3] == magicBytes[3] &&
+                    buffer[i + 4] == magicBytes[4])
+                {
+                    isPdfFormat = true;
+                    break;
+                }
+            }
         }
         catch (Exception ex)
         {
