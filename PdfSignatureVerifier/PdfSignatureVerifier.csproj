@@ -29,7 +29,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Certs\" />
+      <None Include="Certs\**\*">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
       <Folder Include="EUSignWrapper\" />
     </ItemGroup>
 
