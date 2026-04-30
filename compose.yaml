@@ -9,6 +9,7 @@
       - "8080:8080"
     volumes:
       - ./Certs:/app/Certs
+      - ./service_account.json:/app/service_account.json:ro
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
     restart: unless-stopped
