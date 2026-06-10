@@ -6,7 +6,7 @@
     container_name: pdf-verifier-api
     platform: linux/amd64
     ports:
-      - "8080:8080"
+      - "8085:8080"
     volumes:
       - ./Certs:/app/Certs
       - ./service_account.json:/app/service_account.json:ro
